@@ -16,12 +16,30 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path  # include - для подключения других URL-конфигураций
+from django.contrib.auth import views as auth_views
+from polls import views as polls_views
+from django.views.generic import RedirectView  # ДОБАВЬ ЭТУ СТРОЧКУ
 
-# urlpatterns - главная таблица маршрутов всего проекта
 urlpatterns = [
+    # Главная страница - переадресация на опросы
+    path('', RedirectView.as_view(pattern_name='polls:index'), name='home'),
+    
     # Все адреса, начинающиеся с polls/, передаем в polls.urls
     path("polls/", include("polls.urls")),
     
     # Админка доступна по адресу admin/
     path("admin/", admin.site.urls),
+
+    # Аутентификация
+    path('accounts/login/', auth_views.LoginView.as_view(
+        template_name='registration/login.html'
+    ), name='login'),
+    
+    # Выход - только через POST
+    path('accounts/logout/', auth_views.LogoutView.as_view(
+        template_name='registration/logged_out.html'
+    ), name='logout'),
+    
+    # Регистрация
+    path('accounts/register/', polls_views.register, name='register'),
 ]
